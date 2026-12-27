@@ -6,6 +6,7 @@ import isEqual from 'lodash/isEqual';
 import isArray from 'lodash/isArray';
 import dayjs from 'dayjs';
 import { Table, Progress, Button, Tooltip, Col, TablePaginationConfig } from 'antd';
+import type { SortOrder } from 'antd/es/table/interface';
 import { IoInformationCircleOutline } from 'react-icons/io5';
 import REDGraph from './opsGraph';
 import LoadingIndicator from '../../../common/LoadingIndicator';
@@ -188,7 +189,12 @@ const OperationTableDetails: React.FC<TProps> = ({
         dataIndex: 'impact',
         key: 'impact',
         defaultSortOrder: 'descend' as 'ascend' | 'descend' | undefined,
-        sorter: (a: ServiceOpsMetrics, b: ServiceOpsMetrics) => a.impact - b.impact,
+        sorter: (a: ServiceOpsMetrics, b: ServiceOpsMetrics, order?: SortOrder) => {
+          if (a.impact === b.impact) return 0;
+          if (a.impact === null) return order === 'descend' ? -1 : 1;
+          if (b.impact === null) return order === 'descend' ? 1 : -1;
+          return a.impact - b.impact;
+        },
         render: (value: ServiceOpsMetrics['impact'], row: ServiceOpsMetrics) => {
           let viewTraceButton = null;
           if (hoveredRowKey === row.key) {
@@ -205,13 +211,17 @@ const OperationTableDetails: React.FC<TProps> = ({
 
           return (
             <div className="column-container">
-              <Progress
-                className="impact"
-                percent={value * 100}
-                strokeLinecap="square"
-                strokeColor="#459798"
-                showInfo={false}
-              />
+              {value === null ? (
+                'Unavailable'
+              ) : (
+                <Progress
+                  className="impact"
+                  percent={value * 100}
+                  strokeLinecap="square"
+                  strokeColor="#459798"
+                  showInfo={false}
+                />
+              )}
               <div className="view-trace-button">{viewTraceButton}</div>
             </div>
           );

@@ -206,25 +206,17 @@ export function transformOperationMetrics(payload: NamedOperationMetricResult[])
   let serviceOpsMetrics: ServiceOpsMetrics[] | undefined;
 
   if (opsMetrics) {
-    const minMax = { min: 0, max: 0 };
-    serviceOpsMetrics = Object.keys(opsMetrics).map((operationName, i) => {
-      const op = opsMetrics![operationName];
-      let impact = 0;
-      if (
-        op.metricPoints.avg.service_operation_latencies !== null &&
-        op.metricPoints.avg.service_operation_call_rate !== null
-      ) {
-        impact =
-          (op.metricPoints.avg.service_operation_latencies! *
-            op.metricPoints.avg.service_operation_call_rate!) /
-          100;
-      }
-      if (i === 0) {
-        minMax.max = impact;
-        minMax.min = impact;
-      } else {
-        minMax.max = minMax.max < impact ? impact : minMax.max;
-        minMax.min = minMax.min > impact ? impact : minMax.min;
+    let minImpact = Infinity;
+    let maxImpact = -Infinity;
+    let measured = 0;
+    serviceOpsMetrics = Object.values<OpsMap[string]>(opsMetrics).map((op, i) => {
+      const { service_operation_latencies: latency, service_operation_call_rate: calls } =
+        op.metricPoints.avg;
+      const impact = latency === null || calls === null ? null : (latency * calls) / 100;
+      if (impact !== null) {
+        measured++;
+        minImpact = Math.min(minImpact, impact);
+        maxImpact = Math.max(maxImpact, impact);
       }
       return {
         key: i,
@@ -237,13 +229,11 @@ export function transformOperationMetrics(payload: NamedOperationMetricResult[])
       };
     });
 
-    if (serviceOpsMetrics.length === 1) {
-      serviceOpsMetrics[0].impact = 1;
-    } else if (serviceOpsMetrics.length > 1) {
-      serviceOpsMetrics.forEach((v, i) => {
-        serviceOpsMetrics![i].impact =
-          minMax.max - minMax.min === 0 ? 0 : (v.impact - minMax.min) / (minMax.max - minMax.min);
-      });
+    for (const row of serviceOpsMetrics) {
+      if (row.impact === null) continue;
+      if (measured === 1) row.impact = 1;
+      else if (minImpact === maxImpact) row.impact = 0;
+      else row.impact = (row.impact - minImpact) / (maxImpact - minImpact);
     }
   }
 

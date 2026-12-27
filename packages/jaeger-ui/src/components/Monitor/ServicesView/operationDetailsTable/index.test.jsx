@@ -80,6 +80,16 @@ describe('<OperationTableDetails> with data', () => {
     expect(screen.getByText('/PlaceOrder')).toBeInTheDocument();
   });
 
+  it('distinguishes unavailable impact from a measured zero', () => {
+    const data = [
+      { ...serviceOpsMetrics[0], impact: null },
+      { ...serviceOpsMetrics[0], key: 42, name: '/Measured', impact: 0 },
+    ];
+    render(<OperationTableDetails {...props} data={data} loading={false} />);
+    expect(screen.getByText('Unavailable')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  });
+
   it('render latency in seconds in the table', () => {
     const cloneServiceOpsMetrics = { ...serviceOpsMetrics[0] };
     cloneServiceOpsMetrics.latency = 8000;

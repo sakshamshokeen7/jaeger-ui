@@ -333,6 +333,11 @@ describe('transformOperationMetrics', () => {
     expect(result.serviceOpsMetrics![0].impact).toBe(1);
   });
 
+  it('does not assign maximum impact when the call rate is missing', () => {
+    const result = transformOperationMetrics(nameOperationResults([opsLatencies]));
+    expect(result.serviceOpsMetrics![0].impact).toBeNull();
+  });
+
   it('normalises impact to [0, 1] across multiple operations', () => {
     const pt = (v: number) => ({ gaugeValue: { doubleValue: v }, timestamp: '2021-01-01T00:00:00.000Z' });
     const payload = [
@@ -377,9 +382,7 @@ describe('transformOperationMetrics', () => {
       },
     ] as PromiseSettledResult<MetricsAPIResponse<true>>[];
     const result = transformOperationMetrics(nameOperationResults(payload));
-    const impacts = result.serviceOpsMetrics!.map(m => m.impact);
-    expect(Math.max(...impacts)).toBe(1);
-    expect(Math.min(...impacts)).toBe(0);
+    expect(result.serviceOpsMetrics!.map(m => m.impact)).toEqual([1, 0]);
   });
 
   it('keeps error rates below one percent instead of rounding them to 0', () => {
@@ -619,6 +622,7 @@ describe('useOperationMetricsQuery', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data!.serviceOpsMetrics![0].requests).toBe(100);
+    expect(result.current.data!.serviceOpsMetrics![0].impact).toBeNull();
     expect(result.current.data!.opsError).toEqual({
       opsLatencies: { message: failure.message },
       opsCalls: null,

@@ -90,7 +90,7 @@ export type OpsDataPoints = {
 export type ServiceOpsMetrics = {
   dataPoints: OpsDataPoints;
   errRates: number;
-  impact: number;
+  impact: number | null;
   latency: number;
   name: string;
   requests: number;
