@@ -1,0 +1,42 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "shop"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "example"
+          },
+          "spans": [
+            {
+              "traceId": "abcdef0123456789abcdef0123456789",
+              "spanId": "1111111111111111",
+              "name": "checkout",
+              "kind": 2,
+              "startTimeUnixNano": "1798000000000000000",
+              "endTimeUnixNano": "1798000000030000000"
+            },
+            {
+              "traceId": "abcdef0123456789abcdef0123456789",
+              "spanId": "2222222222222222",
+              "parentSpanId": "9999999999999999",
+              "name": "charge",
+              "kind": 2,
+              "startTimeUnixNano": "1798000000010000000",
+              "endTimeUnixNano": "1798000000015000000"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
